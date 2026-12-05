@@ -1,0 +1,12 @@
+shortcut:
+  enabled = false
+  if let saved = storage.get<Boolean>("watusi_enabled"):
+    enabled = saved
+  next_enabled = not enabled
+  storage["watusi_enabled"] = next_enabled
+  if next_enabled:
+    notify("Watusi", body: "Abertura automática ativada", sound: true)
+    result("Watusi: LIGADO")
+  else:
+    notify("Watusi", body: "Abertura automática desativada", sound: true)
+    result("Watusi: DESLIGADO")
