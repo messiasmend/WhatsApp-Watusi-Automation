@@ -1,0 +1,8 @@
+shortcut:
+  enabled = false
+  if let saved = storage.get<Boolean>("watusi_enabled"):
+    enabled = saved
+  if enabled:
+    open_app("com.fouadraheb.watusi")
+  else:
+    exit()
