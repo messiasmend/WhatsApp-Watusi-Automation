@@ -1,0 +1,55 @@
+name: Build and sign Watusi shortcuts
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "shortcuts/**"
+      - ".github/workflows/build-shortcuts.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Shortcuty CLI
+        run: |
+          python -m pip install --upgrade "https://github.com/Shortcuty/Shortcuty-CLI/releases/download/v1.2.0/shortcuty_cli-1.2.0-py3-none-any.whl"
+
+      - name: Validate, compile, and sign shortcuts
+        env:
+          SHORTCUTY_API_KEY: ${{ secrets.SHORTCUTY_API_KEY }}
+        run: |
+          if [ -z "$SHORTCUTY_API_KEY" ]; then
+            echo "::error::Missing repository secret SHORTCUTY_API_KEY"
+            exit 1
+          fi
+
+          mkdir -p dist
+          shortcuty check shortcuts/Alternar-Watusi.shortcuty
+          shortcuty compile shortcuts/Alternar-Watusi.shortcuty -o dist/Alternar-Watusi-unsigned.shortcut
+          shortcuty sign dist/Alternar-Watusi-unsigned.shortcut --output dist/Alternar-Watusi.shortcut --force
+
+          shortcuty check shortcuts/Verificar-Watusi.shortcuty
+          shortcuty compile shortcuts/Verificar-Watusi.shortcuty -o dist/Verificar-Watusi-unsigned.shortcut
+          shortcuty sign dist/Verificar-Watusi-unsigned.shortcut --output dist/Verificar-Watusi.shortcut --force
+
+      - name: Upload signed shortcuts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Watusi-Shortcuts
+          path: |
+            dist/Alternar-Watusi.shortcut
+            dist/Verificar-Watusi.shortcut
+          if-no-files-found: error
